@@ -1,14 +1,16 @@
+use aws_config::BehaviorVersion;
+use aws_sdk_s3::config::{Credentials, Region};
+use aws_sdk_s3::Client as S3Client;
 use axum::{
     routing::{get, post},
     Router,
 };
-use aws_config::BehaviorVersion;
-use aws_sdk_s3::config::{Credentials, Region};
-use aws_sdk_s3::Client as S3Client;
 use sqlx::PgPool;
+use tower_http::cors::{Any, CorsLayer};
 
 pub mod db;
 pub mod handlers;
+pub mod knowledge_graph;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -48,10 +50,28 @@ async fn main() {
         s3: s3_client,
     };
 
+    let cors = CorsLayer::new()
+        .allow_origin(Any)
+        .allow_methods(Any)
+        .allow_headers(Any);
+
     let app = Router::new()
         .route("/health", get(|| async { "API is healthy!" }))
         .route("/api/upload", post(handlers::document::upload_document))
         .route("/api/workspaces", get(handlers::workspace::list_workspaces))
+        .route(
+            "/api/workspaces/:workspace_id/overview",
+            get(handlers::workspace::workspace_overview),
+        )
+        .route(
+            "/api/workspaces/:workspace_id/graph",
+            get(handlers::workspace::workspace_graph),
+        )
+        .route(
+            "/api/workspaces/:workspace_id/query",
+            post(handlers::workspace::query_workspace_graph),
+        )
+        .layer(cors)
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await.unwrap();

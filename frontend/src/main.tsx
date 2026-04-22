@@ -10,9 +10,13 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
       theme={{
         algorithm: theme.darkAlgorithm,
         token: {
-          colorPrimary: '#1677ff',
-          colorBgBase: '#000000',
-          colorBgContainer: '#141414',
+          colorPrimary: '#ff8a3d',
+          colorInfo: '#35c4ff',
+          colorBgBase: '#08111f',
+          colorBgContainer: '#0f1b30',
+          colorTextBase: '#f8fafc',
+          borderRadius: 18,
+          fontFamily: "'Segoe UI Variable', 'Aptos', 'Trebuchet MS', sans-serif",
         },
       }}
     >
